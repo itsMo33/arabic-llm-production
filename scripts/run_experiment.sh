@@ -8,7 +8,7 @@ export PYTHONPATH=src
 py=~/allm/train/bin/python
 model=~/allm/models/qwen${size}-bnb4
 run=~/allm/runs/$size
-batch=$([ "$size" = 3b ] && echo 16 || echo 8)
+batch=$([ "$size" = 3b ] && echo 16 || echo 4)
 mkdir -p "$run" results/predictions
 $py scripts/generate.py --model "$model" --batch "$batch" --out "results/predictions/${size}_base.jsonl"
 [ -f "$run/train_summary.json" ] || $py scripts/train.py --model "$model" --out "$run" "$@"

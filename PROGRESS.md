@@ -19,5 +19,6 @@
 - Problem: the first live request returned 500. The API had tokenizers 1.0, which has a new interface, and the unit tests did not cover that path. Fix: pinned 0.23.3, the version used in training, and added tests.
 - Benchmarked 4-bit and 8-bit serving at 1, 5, 10 and 20 concurrent requests with no errors. Both score the same within the margin of error, so 4-bit is the default.
 - Checked outputs beyond ROUGE: fine-tuning removed most stray Chinese characters and unfinished sentences, but the model now states numbers that are not in the article more often. See the README.
-- 23:25 Deleted the 8-bit and the 3B training base model from WSL to make room for 7B. Both can be downloaded again.
-- 23:30 Started the 7B baseline, training and evaluation (3 to 4 hours).
+- 23:09 Deleted the 8-bit and the 3B training base model from WSL to make room for 7B. Both can be downloaded again.
+- 23:16 Started the 7B baseline, training and evaluation (3 to 4 hours).
+- Problem: the 7B evaluation ran out of GPU memory on the longest articles at batch size 8. Fix: batch size 4; it resumed at row 304.
