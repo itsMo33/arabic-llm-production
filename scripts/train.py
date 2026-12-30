@@ -84,7 +84,7 @@ def main() -> None:
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
 
-    model, tokenizer = FastLanguageModel.from_pretrained(a.model, max_seq_length=1536, load_in_4bit=True)
+    model, tokenizer = FastLanguageModel.from_pretrained(a.model, max_seq_length=2048, load_in_4bit=True)
     model = FastLanguageModel.get_peft_model(
         model,
         r=a.rank,
