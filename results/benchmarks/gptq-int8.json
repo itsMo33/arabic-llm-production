@@ -1,0 +1,57 @@
+{
+  "label": "GPTQ 8-bit",
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 85,
+      "errors": 0,
+      "wall_s": 60.23,
+      "requests_per_s": 1.411,
+      "output_tokens_per_s": 64.1,
+      "total_tokens_per_s": 1204.3,
+      "latency_p50_s": 0.702,
+      "latency_p95_s": 0.935,
+      "latency_mean_s": 0.709,
+      "gpu_used_mb": 5940
+    },
+    {
+      "concurrency": 5,
+      "requests": 242,
+      "errors": 0,
+      "wall_s": 61.67,
+      "requests_per_s": 3.924,
+      "output_tokens_per_s": 177.9,
+      "total_tokens_per_s": 3211.4,
+      "latency_p50_s": 1.219,
+      "latency_p95_s": 1.877,
+      "latency_mean_s": 1.26,
+      "gpu_used_mb": 5940
+    },
+    {
+      "concurrency": 10,
+      "requests": 309,
+      "errors": 0,
+      "wall_s": 60.97,
+      "requests_per_s": 5.068,
+      "output_tokens_per_s": 226.4,
+      "total_tokens_per_s": 4135.1,
+      "latency_p50_s": 1.877,
+      "latency_p95_s": 3.173,
+      "latency_mean_s": 1.962,
+      "gpu_used_mb": 5942
+    },
+    {
+      "concurrency": 20,
+      "requests": 356,
+      "errors": 0,
+      "wall_s": 60.85,
+      "requests_per_s": 5.85,
+      "output_tokens_per_s": 264.8,
+      "total_tokens_per_s": 4778.4,
+      "latency_p50_s": 3.278,
+      "latency_p95_s": 5.254,
+      "latency_mean_s": 3.395,
+      "gpu_used_mb": 5941
+    }
+  ]
+}

@@ -9,7 +9,7 @@ services:
       - --max-lora-rank=16
       - --lora-modules=arabic-summarizer=/adapter
       - --max-model-len=${MAX_MODEL_LEN:-1536}
-      - --gpu-memory-utilization=${GPU_UTIL:-0.55}
+      - --gpu-memory-utilization=${GPU_UTIL:-0.68}
       - --max-num-seqs=${MAX_NUM_SEQS:-20}
     volumes:
       - ${MODELS_DIR:-./models}:/models:ro

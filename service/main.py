@@ -22,7 +22,7 @@ REQUESTS = Counter("summarizer_requests_total", "HTTP requests", ["path", "statu
 LATENCY = Histogram("summarizer_request_seconds", "End-to-end latency", ["path"], buckets=LATENCY_BUCKETS)
 TOKENS = Counter("summarizer_tokens_total", "Tokens processed", ["kind"])
 UPSTREAM_ERRORS = Counter("summarizer_upstream_errors_total", "Model server failures", ["reason"])
-IN_FLIGHT = Gauge("summarizer_requests_in_flight", "Requests being processed")
+IN_FLIGHT = Gauge("summarizer_requests_in_flight", "Summaries being processed")
 KNOWN_PATHS = {"/summarize", "/health", "/metrics"}
 ARABIC = re.compile(r"[\u0621-\u064a]")
 
@@ -96,7 +96,9 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
         path = request.url.path if request.url.path in KNOWN_PATHS else "other"
         start = time.perf_counter()
         status = 500
-        IN_FLIGHT.inc()
+        in_flight = IN_FLIGHT if path == "/summarize" else None
+        if in_flight:
+            in_flight.inc()
         try:
             response = await call_next(request)
             status = response.status_code
@@ -104,7 +106,8 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
             return response
         finally:
             seconds = time.perf_counter() - start
-            IN_FLIGHT.dec()
+            if in_flight:
+                in_flight.dec()
             REQUESTS.labels(path, str(status)).inc()
             LATENCY.labels(path).observe(seconds)
             if path in ("/summarize", "other"):

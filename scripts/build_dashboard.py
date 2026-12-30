@@ -62,7 +62,10 @@ def main() -> None:
                 "type": "timeseries",
                 "datasource": {"type": "prometheus", "uid": "prometheus"},
                 "gridPos": {"h": 8, "w": 12, "x": 12 * (i % 2), "y": 8 * (i // 2)},
-                "fieldConfig": {"defaults": {"unit": unit, "min": 0}, "overrides": []},
+                "fieldConfig": {
+                    "defaults": {"unit": unit, "min": 0, **({"max": 1} if unit == "percentunit" else {})},
+                    "overrides": [],
+                },
                 "targets": [
                     {"refId": chr(65 + j), "expr": expr, "legendFormat": legend}
                     for j, (expr, legend) in enumerate(targets)
