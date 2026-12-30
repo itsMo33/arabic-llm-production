@@ -1,0 +1,28 @@
+{
+  "args": {
+    "model": "/home/moh20/allm/models/qwen3b-bnb4",
+    "out": "/home/moh20/allm/runs/3b",
+    "data": "data",
+    "train_rows": 12000,
+    "val_rows": 200,
+    "max_steps": -1,
+    "batch": 2,
+    "accum": 8,
+    "lr": 0.0001,
+    "rank": 16,
+    "save_steps": 50
+  },
+  "resumed_from": null,
+  "steps": 750,
+  "median_tokens": 838,
+  "metrics": {
+    "train_runtime": 3161.0701,
+    "train_samples_per_second": 3.796,
+    "train_steps_per_second": 0.237,
+    "total_flos": 1.7081455189337702e+17,
+    "train_loss": 1.4331638743082682,
+    "epoch": 1.0
+  },
+  "final_eval_loss": 1.3278182744979858,
+  "torch_peak_reserved_gb": 4.961861632
+}

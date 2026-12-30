@@ -1,4 +1,4 @@
-"""Score prediction files with Arabic-aware ROUGE and BERTScore, and compare with the baseline."""
+"""Score prediction files with Arabic-aware ROUGE and BERTScore, and compare pairs of systems."""
 
 import argparse
 import json
@@ -11,10 +11,11 @@ from arabic_llm.metrics import ROUGE_KEYS, lead_sentence, mean, paired_bootstrap
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--data", type=Path, default=Path("data/test.jsonl"))
-    p.add_argument("--preds", nargs="+", required=True, help="name=path; the first one is the baseline")
+    p.add_argument("--preds", nargs="+", required=True, help="name=path")
+    p.add_argument("--compare", nargs="*", default=[], help="after=before pairs of names")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--no-bertscore", action="store_true")
-    p.add_argument("--device", default="cuda", help="device for BERTScore")
+    p.add_argument("--device", default="cpu", help="for BERTScore; cuda needs a C compiler with torch 2.14")
     a = p.parse_args()
 
     test = {r["id"]: r for r in read_jsonl(a.data)}
@@ -27,7 +28,6 @@ def main() -> None:
         if missing := set(ids) - set(preds):
             raise SystemExit(f"{name}: {len(missing)} test rows have no prediction")
         systems[name] = [preds[i] for i in ids]
-    baseline = next(iter(systems))
     systems["lead-1"] = [lead_sentence(test[i]["text"]) for i in ids]
 
     scorer = None
@@ -44,20 +44,20 @@ def main() -> None:
             per[name]["bertscore_f1"] = [float(x) * 100 for x in f1]
         per[name]["words"] = [float(len(x.split())) for x in preds]
 
-    report = {"test_rows": len(ids), "baseline": baseline, "reference_words": mean([len(r.split()) for r in refs])}
+    report = {"test_rows": len(ids), "reference_words": mean([len(r.split()) for r in refs])}
     report["scores"] = {n: {k: mean(v) for k, v in m.items()} for n, m in per.items()}
-    report["vs_baseline"] = {}
-    for name, m in per.items():
-        if name == baseline:
-            continue
-        report["vs_baseline"][name] = {
+    report["pairs"] = dict(pair.split("=", 1) for pair in a.compare)
+    report["comparisons"] = {
+        after: {
             k: {
-                **paired_bootstrap(per[baseline][k], v),
-                "relative_pct": (mean(v) / mean(per[baseline][k]) - 1) * 100,
+                **paired_bootstrap(per[before][k], v),
+                "relative_pct": (mean(v) / mean(per[before][k]) - 1) * 100,
             }
-            for k, v in m.items()
+            for k, v in per[after].items()
             if k != "words"
         }
+        for after, before in report["pairs"].items()
+    }
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(report["scores"], indent=2))
