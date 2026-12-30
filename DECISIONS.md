@@ -14,3 +14,8 @@
 | 10 | No desktop apps were closed | They use about 2 GB of the 8 GB VRAM, but closing them could lose open work. The budget for this project is therefore about 6 GB. |
 | 11 | Sleep settings were not changed | Sleep and hibernate on AC power were already set to "never". |
 | 12 | Models and Python environments live in WSL (`~/allm`), not in this folder | The Linux file system is much faster than `/mnt/c`. |
+| 13 | vLLM runs in Docker from an environment mounted from WSL (`docker-compose.lowdisk.yml`) | The official image is about 10 GB compressed and does not fit on this disk. `docker-compose.yml` alone uses the official image, but that path was not run here. |
+| 14 | Serving loads the LoRA adapter at runtime on Qwen's official GPTQ checkpoints, instead of merging | Merging needs the 6.2 GB full-precision model plus new quantized copies, which do not fit on this disk. It also allows a direct 4-bit vs 8-bit comparison. |
+| 15 | fp16 is not benchmarked | The weights alone are 6.2 GB, and desktop apps already use about 2 GB of the 8 GB. |
+| 16 | 12,000 training rows, one epoch, for the 3B model | About 65 minutes on this GPU, which leaves time for serving and a 7B run. |
+| 17 | The 7B run comes last | It is optional and needs 5.6 GB of disk, so the required parts come first. |

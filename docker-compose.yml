@@ -3,13 +3,17 @@ services:
   model:
     image: vllm/vllm-openai:v0.36.0
     command:
-      - --model=/models/${SERVE_MODEL:-qwen3b-news-w4a16}
-      - --served-model-name=arabic-summarizer
+      - --model=/models/${SERVE_MODEL:-qwen3b-gptq-int4}
+      - --served-model-name=base
+      - --enable-lora
+      - --max-lora-rank=16
+      - --lora-modules=arabic-summarizer=/adapter
       - --max-model-len=${MAX_MODEL_LEN:-1536}
       - --gpu-memory-utilization=${GPU_UTIL:-0.55}
       - --max-num-seqs=${MAX_NUM_SEQS:-20}
     volumes:
       - ${MODELS_DIR:-./models}:/models:ro
+      - ${ADAPTER_DIR:-./models/adapter}:/adapter:ro
     environment:
       HF_HUB_OFFLINE: "1"
       VLLM_NO_USAGE_STATS: "1"
@@ -36,7 +40,7 @@ services:
     environment:
       MODEL_URL: http://model:8000
       MODEL_NAME: arabic-summarizer
-      TOKENIZER_PATH: /models/${SERVE_MODEL:-qwen3b-news-w4a16}/tokenizer.json
+      TOKENIZER_PATH: /models/${SERVE_MODEL:-qwen3b-gptq-int4}/tokenizer.json
     volumes:
       - ${MODELS_DIR:-./models}:/models:ro
     depends_on:
