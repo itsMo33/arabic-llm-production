@@ -1,0 +1,11 @@
+data/*.jsonl
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+models/
+*.safetensors
+*.gguf
+logs/
+.env

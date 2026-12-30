@@ -1,0 +1,21 @@
+{
+  "source": "https://huggingface.co/datasets/csebuetnlp/xlsum/resolve/main/data/arabic_XLSum_v2.0.tar.bz2",
+  "seed": 42,
+  "official_rows": {
+    "test": 4689,
+    "val": 4689,
+    "train": 37519
+  },
+  "train": {
+    "rows": 37079,
+    "sha256": "a032cf232046dda6b818c4db81994dd93072b55cd525f8cff0cce6daaab3a012"
+  },
+  "val": {
+    "rows": 200,
+    "sha256": "37e8c0163540d4a5469dba47f69ed39599b483843aaa35afcb51b84cda1c982f"
+  },
+  "test": {
+    "rows": 500,
+    "sha256": "1d0d4af549bc7560b10c3565c3c3771721ed4af096f968e7be253dd6ed03166a"
+  }
+}

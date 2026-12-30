@@ -1,0 +1,29 @@
+[project]
+name = "arabic-llm-production"
+version = "1.0.0"
+description = "Arabic news summarization: QLoRA fine-tuning, vLLM serving, monitoring and evaluation"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+api = ["fastapi", "uvicorn", "httpx", "pydantic-settings", "prometheus-client", "tokenizers"]
+dev = ["pytest", "ruff", "rouge-score", "pyyaml"]
+demo = ["gradio", "httpx"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
