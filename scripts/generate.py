@@ -29,6 +29,8 @@ def main() -> None:
     a = p.parse_args()
     a.out.parent.mkdir(parents=True, exist_ok=True)
 
+    # Fail or shrink the pool instead of spilling into system memory, which grows the Windows pagefile.
+    torch.cuda.set_per_process_memory_fraction(0.85)
     tokenizer = AutoTokenizer.from_pretrained(a.model, padding_side="left")
     model = AutoModelForCausalLM.from_pretrained(a.model, device_map={"": 0}, dtype=torch.bfloat16)
     if a.adapter:
