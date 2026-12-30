@@ -1,0 +1,15 @@
+# Runs vLLM from the environment made by scripts/setup_vllm.sh instead of the official
+# image, which needs more disk space than this machine has. Run it from WSL:
+#   docker compose -f docker-compose.yml -f docker-compose.lowdisk.yml up -d
+services:
+  model:
+    image: arabic-llm-vllm-lowdisk
+    build:
+      context: .
+      dockerfile: docker/vllm-lowdisk.Dockerfile
+    entrypoint: ["${HOME}/allm/vllm/bin/python", "-m", "vllm.entrypoints.openai.api_server"]
+    volumes:
+      - ${HOME}/allm/vllm:${HOME}/allm/vllm:ro
+      - ${HOME}/.local/share/uv/python:${HOME}/.local/share/uv/python:ro
+    healthcheck:
+      test: ["CMD", "${HOME}/allm/vllm/bin/python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=3)"]

@@ -14,6 +14,7 @@ def main() -> None:
     p.add_argument("--preds", nargs="+", required=True, help="name=path; the first one is the baseline")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--no-bertscore", action="store_true")
+    p.add_argument("--device", default="cuda", help="device for BERTScore")
     a = p.parse_args()
 
     test = {r["id"]: r for r in read_jsonl(a.data)}
@@ -33,7 +34,7 @@ def main() -> None:
     if not a.no_bertscore:
         from bert_score import BERTScorer
 
-        scorer = BERTScorer(model_type="bert-base-multilingual-cased", num_layers=9, device="cuda")
+        scorer = BERTScorer(model_type="bert-base-multilingual-cased", num_layers=9, device=a.device)
     per = {}
     for name, preds in systems.items():
         rouge = rouge_per_example(preds, refs)

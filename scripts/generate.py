@@ -62,6 +62,7 @@ def main() -> None:
             for r, ids in zip(chunk, new, strict=True):
                 text = tokenizer.decode(ids, skip_special_tokens=True).strip()
                 f.write(json.dumps({"id": r["id"], "prediction": text}, ensure_ascii=False) + "\n")
+        torch.cuda.empty_cache()  # batch shapes vary a lot; without this the memory pool outgrows 8 GB
         print(f"{i + len(chunk)}/{len(rows)} {time.time() - start:.0f}s", flush=True)
     seconds = time.time() - start
     peak = torch.cuda.max_memory_reserved() / 1e9
