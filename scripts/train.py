@@ -1,5 +1,9 @@
 """QLoRA fine-tuning with Unsloth. Safe to re-run: it resumes from the last checkpoint."""
 
+import os
+
+os.environ.setdefault("USE_HUB_KERNELS", "NO")  # no optional kernels downloaded from the Hub
+
 import unsloth  # noqa: F401  isort: skip  (must be imported before transformers)
 
 import argparse

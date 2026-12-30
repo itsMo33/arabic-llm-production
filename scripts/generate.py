@@ -6,8 +6,11 @@ so an interrupted run continues where it stopped.
 
 import argparse
 import json
+import os
 import time
 from pathlib import Path
+
+os.environ.setdefault("USE_HUB_KERNELS", "NO")  # no optional kernels downloaded from the Hub
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
