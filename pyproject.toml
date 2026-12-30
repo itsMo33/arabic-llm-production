@@ -6,7 +6,7 @@ requires-python = ">=3.12"
 dependencies = []
 
 [project.optional-dependencies]
-api = ["fastapi", "uvicorn", "httpx", "pydantic-settings", "prometheus-client", "tokenizers"]
+api = ["fastapi", "uvicorn", "httpx", "pydantic-settings", "prometheus-client", "tokenizers>=0.22,<1"]
 dev = ["pytest", "ruff", "rouge-score", "pyyaml"]
 demo = ["gradio", "httpx"]
 

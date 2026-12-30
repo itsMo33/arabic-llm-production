@@ -57,7 +57,9 @@ class Truncator:
         self.max_tokens = settings.max_article_tokens
         self.max_chars = settings.max_article_chars
         self.tokenizer = None
-        if settings.tokenizer_path and Path(settings.tokenizer_path).is_file():
+        if settings.tokenizer_path:
+            if not Path(settings.tokenizer_path).is_file():
+                raise FileNotFoundError(f"TOKENIZER_PATH does not exist: {settings.tokenizer_path}")
             from tokenizers import Tokenizer
 
             self.tokenizer = Tokenizer.from_file(settings.tokenizer_path)

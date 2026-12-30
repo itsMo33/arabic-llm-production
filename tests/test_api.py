@@ -1,3 +1,5 @@
+import json
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -44,7 +46,7 @@ def test_model_gets_greedy_request_with_the_article():
 
     with make_client(handler, model_name="m1") as c:
         c.post("/summarize", json={"text": ARTICLE})
-    payload = httpx.Response(200, content=seen["body"]).json()
+    payload = json.loads(seen["body"])
     assert payload["model"] == "m1"
     assert payload["temperature"] == 0
     assert ARTICLE.strip() in payload["messages"][-1]["content"]
@@ -108,3 +110,31 @@ def test_article_text_is_never_logged(caplog):
         c.post("/summarize", json={"text": ARTICLE})
     assert '"status": 200' in caplog.text
     assert "وزارة" not in caplog.text
+
+
+def test_long_article_is_cut_by_tokens(tmp_path):
+    from tokenizers import Tokenizer, models, pre_tokenizers
+
+    words = sorted(set(ARTICLE.split()))
+    tokenizer = Tokenizer(models.WordLevel({w: i for i, w in enumerate(["?", *words])}, unk_token="?"))
+    tokenizer.pre_tokenizer = pre_tokenizers.WhitespaceSplit()
+    path = tmp_path / "tokenizer.json"
+    tokenizer.save(str(path))
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.read())["messages"][-1]["content"])
+        return ok_reply(request)
+
+    with make_client(handler, tokenizer_path=str(path), max_article_tokens=10) as c:
+        assert c.post("/summarize", json={"text": ARTICLE}).json()["truncated"] is True
+    with make_client(handler, tokenizer_path=str(path), max_article_tokens=1000) as c:
+        assert c.post("/summarize", json={"text": ARTICLE}).json()["truncated"] is False
+    assert " ".join(ARTICLE.split()[:10]) in seen[0]
+    assert " ".join(ARTICLE.split()[:11]) not in seen[0]
+    assert ARTICLE.strip() in seen[1]
+
+
+def test_missing_tokenizer_file_stops_startup():
+    with pytest.raises(FileNotFoundError):
+        make_client(ok_reply, tokenizer_path="/no/such/tokenizer.json")
