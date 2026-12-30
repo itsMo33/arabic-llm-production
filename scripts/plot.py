@@ -60,7 +60,7 @@ def loss_chart(size: str) -> None:
     if val:
         ax.plot(val.keys(), val.values(), color=ORANGE, lw=2, marker="o", ms=6, mec="white", label="validation")
         step, value = list(val.items())[-1]
-        ax.annotate(f"{value:.3f}", (step, value), xytext=(0, 9), textcoords="offset points", ha="right")
+        ax.annotate(f"{value:.3f}", (step, value), xytext=(0, -17), textcoords="offset points", ha="right")
     ax.set(title=f"Qwen2.5-{size.upper()} QLoRA loss", xlabel="optimizer step", ylabel="cross-entropy loss")
     ax.legend(frameon=False)
     save(fig, f"loss_{size}.png")
@@ -115,7 +115,7 @@ def benchmark_charts() -> None:
             xs = [r["concurrency"] for r in run["levels"]]
             ys = [r[key] for r in run["levels"]]
             ax.plot(xs, ys, color=color, lw=2, marker="o", ms=7, mec="white", label=run["label"])
-            ax.annotate(f"{ys[-1]:g}", (xs[-1], ys[-1]), xytext=(8, -4), textcoords="offset points")
+            ax.annotate(f"{ys[-1]:.0f}" if ys[-1] >= 100 else f"{ys[-1]:.1f}", (xs[-1], ys[-1]), xytext=(8, -4), textcoords="offset points")
         ax.set(title=title, xlabel="concurrent requests", ylabel=unit, ylim=(0, None))
         ax.set_xticks([r["concurrency"] for r in runs[0]["levels"]])
         ax.legend(frameon=False)
