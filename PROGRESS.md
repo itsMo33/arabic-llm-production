@@ -22,3 +22,4 @@
 - 23:09 Deleted the 8-bit and the 3B training base model from WSL to make room for 7B. Both can be downloaded again.
 - 23:16 Started the 7B baseline, training and evaluation (3 to 4 hours).
 - Problem: the 7B evaluation ran out of GPU memory on the longest articles at batch size 8. Fix: batch size 4; it resumed at row 304.
+- Problem: the disk guard stopped 7B at 1.6 GB free, because Windows reserves pagefile space for GPU memory. Fix: created `C:\Users\moh20\.wslconfig` with `memory=6GB` and restarted WSL. Free space then stayed at 9.2 GB. The file is temporary.
