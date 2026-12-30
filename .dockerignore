@@ -1,0 +1,5 @@
+*
+!docker/
+!src/
+!service/
+**/__pycache__

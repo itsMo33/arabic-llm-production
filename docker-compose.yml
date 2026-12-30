@@ -1,0 +1,66 @@
+# Model server + API + Prometheus + Grafana. All ports are bound to localhost only.
+services:
+  model:
+    image: vllm/vllm-openai:v0.36.0
+    command:
+      - --model=/models/${SERVE_MODEL:-qwen3b-news-w4a16}
+      - --served-model-name=arabic-summarizer
+      - --max-model-len=${MAX_MODEL_LEN:-1536}
+      - --gpu-memory-utilization=${GPU_UTIL:-0.55}
+      - --max-num-seqs=${MAX_NUM_SEQS:-20}
+    volumes:
+      - ${MODELS_DIR:-./models}:/models:ro
+    environment:
+      HF_HUB_OFFLINE: "1"
+      VLLM_NO_USAGE_STATS: "1"
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    environment:
+      MODEL_URL: http://model:8000
+      MODEL_NAME: arabic-summarizer
+      TOKENIZER_PATH: /models/${SERVE_MODEL:-qwen3b-news-w4a16}/tokenizer.json
+    volumes:
+      - ${MODELS_DIR:-./models}:/models:ro
+    depends_on:
+      model:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+
+  grafana:
+    image: grafana/grafana:13.0.16
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"
