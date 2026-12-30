@@ -13,3 +13,11 @@
 - 21:45 Baseline finished on 500 articles: ROUGE-1 16.1, ROUGE-2 3.9, ROUGE-L 13.8, BERTScore 70.4.
 - 21:48 Started QLoRA training on 12,000 articles (750 steps, about 5 s each).
 - 21:55 Checked the API, Prometheus and Grafana containers together, without the model.
+- 22:42 3B training finished: 750 steps in 53 minutes, 4.96 GB peak, validation loss 1.386 -> 1.328.
+- 3B after training: ROUGE-1 27.0 (+68%), ROUGE-2 11.3 (+191%), ROUGE-L 23.0 (+67%), BERTScore 75.3 (+7%).
+- Problem: BERTScore on the GPU needs a C compiler with torch 2.14. Fix: it runs on the CPU.
+- Problem: the first live request returned 500. The API had tokenizers 1.0, which has a new interface, and the unit tests did not cover that path. Fix: pinned 0.23.3, the version used in training, and added tests.
+- Benchmarked 4-bit and 8-bit serving at 1, 5, 10 and 20 concurrent requests with no errors. Both score the same within the margin of error, so 4-bit is the default.
+- Checked outputs beyond ROUGE: fine-tuning removed most stray Chinese characters and unfinished sentences, but the model now states numbers that are not in the article more often. See the README.
+- 23:25 Deleted the 8-bit and the 3B training base model from WSL to make room for 7B. Both can be downloaded again.
+- 23:30 Started the 7B baseline, training and evaluation (3 to 4 hours).

@@ -108,7 +108,30 @@ def live() -> str:
     return table(["Served model", "Succeeded", "ROUGE-1", "ROUGE-2", "ROUGE-L", "Seconds"], rows)
 
 
+def errors() -> str:
+    rows = []
+    for name, r in load(RESULTS / "error_analysis.json").items():
+        share = r["with_unsupported_number"] / r["with_numbers"] * 100
+        rows.append(
+            [
+                name,
+                f"{r['with_unsupported_number']} of {r['with_numbers']} ({share:.0f}%)",
+                f"{r['foreign_script']} of {r['rows']}",
+                f"{r['unfinished']} of {r['rows']}",
+            ]
+        )
+    header = [
+        "Summaries",
+        "Number not in the article, among those with numbers",
+        "Chinese or Japanese characters",
+        "Unfinished sentence",
+    ]
+    note = "\n\n\\* Counted among the summaries that contain digits. Numbers written as words are not matched."
+    return table(header, rows) + note
+
+
 SECTIONS = {
+    "errors": errors,
     "quality": quality,
     "improvement": improvement,
     "training": training,

@@ -43,6 +43,13 @@ Both models run in 4-bit with greedy decoding and the same prompt, so only the a
 
 [QUALITY_NOTES]
 
+### What ROUGE does not show
+
+<!-- errors -->
+<!-- /errors -->
+
+[ERROR_NOTES]
+
 ### Training
 
 <!-- training -->

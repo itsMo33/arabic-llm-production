@@ -1,0 +1,23 @@
+{
+  "Reference summaries": {
+    "rows": 500,
+    "with_numbers": 116,
+    "with_unsupported_number": 78,
+    "foreign_script": 0,
+    "unfinished": 2
+  },
+  "Qwen2.5-3B base": {
+    "rows": 500,
+    "with_numbers": 106,
+    "with_unsupported_number": 16,
+    "foreign_script": 55,
+    "unfinished": 185
+  },
+  "Qwen2.5-3B + QLoRA": {
+    "rows": 500,
+    "with_numbers": 134,
+    "with_unsupported_number": 75,
+    "foreign_script": 2,
+    "unfinished": 6
+  }
+}
