@@ -111,11 +111,21 @@ def benchmark_charts() -> None:
     )
     for key, title, unit, name in charts:
         fig, ax = plt.subplots(figsize=(8, 4.2))
+        top = max(r[key] for run in runs for r in run["levels"])
+        labelled = []
         for run, color in zip(runs, colors, strict=False):
             xs = [r["concurrency"] for r in run["levels"]]
             ys = [r[key] for r in run["levels"]]
             ax.plot(xs, ys, color=color, lw=2, marker="o", ms=7, mec="white", label=run["label"])
-            ax.annotate(f"{ys[-1]:.0f}" if ys[-1] >= 100 else f"{ys[-1]:.1f}", (xs[-1], ys[-1]), xytext=(8, -4), textcoords="offset points")
+            if any(abs(ys[-1] - y) < top * 0.04 for y in labelled):
+                continue  # the label would overlap; RESULTS.md has every value
+            labelled.append(ys[-1])
+            ax.annotate(
+                f"{ys[-1]:.0f}" if ys[-1] >= 100 else f"{ys[-1]:.1f}",
+                (xs[-1], ys[-1]),
+                xytext=(8, -4),
+                textcoords="offset points",
+            )
         ax.set(title=title, xlabel="concurrent requests", ylabel=unit, ylim=(0, None))
         ax.set_xticks([r["concurrency"] for r in runs[0]["levels"]])
         ax.legend(frameon=False)

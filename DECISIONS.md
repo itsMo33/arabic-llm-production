@@ -19,3 +19,6 @@
 | 15 | fp16 is not benchmarked | The weights alone are 6.2 GB, and desktop apps already use about 2 GB of the 8 GB. |
 | 16 | 12,000 training rows, one epoch, for the 3B model | About 65 minutes on this GPU, which leaves time for serving and a 7B run. |
 | 17 | The 7B run comes last | It is optional and needs 5.6 GB of disk, so the required parts come first. |
+| 18 | 7B uses the same 12,000 articles and settings as 3B | Makes the comparison fair. |
+| 19 | 3B in 4-bit is the default model | On this GPU it is about six times faster than 7B at 20 requests, while 7B scores about 12% higher on ROUGE-L. |
+| 20 | BERTScore uses `bert-base-multilingual-cased`, layer 9, on the CPU | It is the library's default for Arabic. The GPU path in torch 2.14 needs a C compiler. |

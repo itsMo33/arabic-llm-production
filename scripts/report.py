@@ -88,8 +88,13 @@ def benchmarks() -> str:
                     str(x["errors"]),
                 ]
             )
+    vram = []
+    for path in sorted((RESULTS / "benchmarks").glob("*.json")):
+        run = load(path)
+        vram.append(f"{run['label']}: {max(x['gpu_used_mb'] for x in run['levels']) / 1024:.1f} GB")
     header = ["Model", "Concurrent", "Req/s", "Output tok/s", "Total tok/s", "p50 (s)", "p95 (s)", "Requests", "Errors"]
-    return table(header, rows)
+    note = "\n\nGPU memory in use during the test, desktop apps included: "
+    return table(header, rows) + note + ", ".join(vram) + "."
 
 
 def live() -> str:
@@ -122,7 +127,7 @@ def errors() -> str:
         )
     header = [
         "Summaries",
-        "Number not in the article, among those with numbers",
+        "Number not in the article*",
         "Chinese or Japanese characters",
         "Unfinished sentence",
     ]
