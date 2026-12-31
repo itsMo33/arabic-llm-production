@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><canvas id="c" width="1080" height="1350"></canvas>
+<script type="module">
+import { frame, poster, TOTAL } from './scene.js';
+import { mp4 } from './mp4.js';
+const q = new URLSearchParams(location.search), post = (n, b) => fetch('/save/' + n, { method: 'POST', body: b });
+const cv = document.getElementById('c'), ctx = cv.getContext('2d', { alpha: false, willReadFrequently: true });
+const png = (n) => new Promise((r) => cv.toBlob((b) => post(n, b).then(r), 'image/png'));
+try {
+  const data = await (await fetch('/data')).json();
+  for (const f of ['700 40px Dubai', '400 40px Dubai', '400 40px "Dubai Medium"']) { ctx.font = f; ctx.fillText('خبر', 0, 0); }
+  if (q.get('stills')) for (const t of q.get('stills').split(',')) { frame(ctx, +t, data); await png(`still_${t}.png`); }
+  if (q.get('poster')) { poster(ctx, data); await png('poster.png'); }
+  if (q.get('video')) {
+    const FPS = 30, N = Math.round(TOTAL * FPS), chunks = []; let desc, err;
+    const enc = new VideoEncoder({
+      output: (k, m) => { if (m?.decoderConfig?.description) desc = new Uint8Array(m.decoderConfig.description);
+        const d = new Uint8Array(k.byteLength); k.copyTo(d); chunks.push({ d, key: k.type === 'key', ts: k.timestamp }); },
+      error: (e) => { err = e; } });
+    enc.configure({ codec: 'avc1.640028', width: 1080, height: 1350, bitrate: 9e6, framerate: FPS, avc: { format: 'avc' }, latencyMode: 'quality' });
+    for (let i = 0; i < N; i++) {
+      frame(ctx, i / FPS, data);
+      const f = new VideoFrame(cv, { timestamp: Math.round((i * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
+      enc.encode(f, { keyFrame: i % 60 === 0 }); f.close();
+      while (enc.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 2));
+      if (err) throw err;
+    }
+    await enc.flush(); if (err) throw err;
+    if (chunks.length !== N || chunks.some((k, i) => i && k.ts <= chunks[i - 1].ts)) throw Error('unexpected frame count or order');
+    await post('video.mp4', new Blob([mp4(chunks, desc, 1080, 1350, FPS)]));
+  }
+  await post('done', 'ok');
+} catch (e) { await post('done', 'ERROR ' + (e.stack || e)); }
+</script>
