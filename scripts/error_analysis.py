@@ -20,6 +20,8 @@ def main() -> None:
     for spec in a.preds:
         name, path = spec.split("=", 1)
         systems[name] = {r["id"]: r["prediction"] for r in read_jsonl(path)}
+        if systems[name].keys() != test.keys():
+            raise SystemExit(f"{name}: predictions do not cover the test set exactly")
     report = {}
     for name, preds in systems.items():
         report[name] = {

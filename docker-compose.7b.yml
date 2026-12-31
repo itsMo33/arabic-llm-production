@@ -1,0 +1,20 @@
+# Fine-tuned 7B on 8 GB: CUDA graphs are off and at most 4 requests run at once, to leave room for the KV cache.
+# Add it after the other files:  docker compose -f docker-compose.yml [-f docker-compose.lowdisk.yml] -f docker-compose.7b.yml up -d
+# Set ADAPTER_DIR to the 7B adapter.
+services:
+  model:
+    command:
+      - --model=/models/qwen7b-gptq-int4
+      - --served-model-name=base
+      - --enable-lora
+      - --max-lora-rank=16
+      - --lora-modules=arabic-summarizer=/adapter
+      - --max-model-len=1536
+      - --max-num-batched-tokens=1536
+      - --max-num-seqs=4
+      - --gpu-memory-utilization=0.85
+      - --kv-cache-memory=518720512
+      - --enforce-eager
+  api:
+    environment:
+      TOKENIZER_PATH: /models/qwen7b-gptq-int4/tokenizer.json

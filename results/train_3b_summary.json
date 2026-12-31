@@ -1,7 +1,7 @@
 {
   "args": {
-    "model": "/home/moh20/allm/models/qwen3b-bnb4",
-    "out": "/home/moh20/allm/runs/3b",
+    "model": "~/allm/models/qwen3b-bnb4",
+    "out": "~/allm/runs/3b",
     "data": "data",
     "train_rows": 12000,
     "val_rows": 200,

@@ -1,0 +1,13 @@
+{
+  "rows": 500,
+  "succeeded": 500,
+  "failures": [],
+  "seconds": 469.7,
+  "truncated": 123,
+  "output_tokens_per_s": 45.6,
+  "scores": {
+    "rouge1": 29.631764928097017,
+    "rouge2": 12.875595619442308,
+    "rougeL": 25.247100755887395
+  }
+}

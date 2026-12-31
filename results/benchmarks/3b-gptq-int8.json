@@ -1,5 +1,5 @@
 {
-  "label": "GPTQ 8-bit",
+  "label": "3B, 8-bit",
   "levels": [
     {
       "concurrency": 1,

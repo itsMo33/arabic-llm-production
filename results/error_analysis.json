@@ -19,5 +19,19 @@
     "with_unsupported_number": 75,
     "foreign_script": 2,
     "unfinished": 6
+  },
+  "Qwen2.5-7B base": {
+    "rows": 500,
+    "with_numbers": 153,
+    "with_unsupported_number": 30,
+    "foreign_script": 23,
+    "unfinished": 20
+  },
+  "Qwen2.5-7B + QLoRA": {
+    "rows": 500,
+    "with_numbers": 146,
+    "with_unsupported_number": 80,
+    "foreign_script": 1,
+    "unfinished": 2
   }
 }
