@@ -1,12 +1,49 @@
-data/*.jsonl
-__pycache__/
-*.py[cod]
-.venv/
-.pytest_cache/
-.ruff_cache/
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Datasets (data/dataset_info.json is small metadata and stays)
+data/*
+!data/dataset_info.json
+*.parquet
+*.arrow
+
+# Model weights, adapters, checkpoints
 models/
+runs/
+adapter/
+adapters/
+checkpoints/
+checkpoint-*/
 *.safetensors
 *.gguf
-logs/
-.env
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Virtual environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.cache/
 unsloth_compiled_cache/
+node_modules/
+
+# Logs (results/train_*_log.jsonl are the metrics behind the charts and stay)
+logs/
+*.log
+
+# Git cannot ignore by size. These are the usual files over 50 MB.
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.whl
